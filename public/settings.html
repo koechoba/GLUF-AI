@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#10172a">
+  <title>Settings · GLUF AI</title>
+  <style>
+    :root{color-scheme:dark;--bg:#0b1120;--panel:#111b30;--panel2:#17243b;--text:#f1f5f9;--muted:#a8b5c8;--line:#293852;--accent:#7095ff}
+    *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.65 system-ui,sans-serif}
+    header{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:12px;padding:14px max(16px,calc((100% - 900px)/2));background:#111b30ed;border-bottom:1px solid var(--line);backdrop-filter:blur(12px)}
+    header a,.back{color:var(--text);text-decoration:none;border:1px solid var(--line);border-radius:10px;padding:8px 12px}
+    header strong{font-size:18px}.wrap{max-width:900px;margin:auto;padding:24px 16px 60px}
+    h1{font-size:30px;margin:10px 0 4px}h2{font-size:21px;margin:0 0 8px}h3{font-size:16px;margin:18px 0 5px}
+    p,li{color:#d3dceb}.muted,.meta{color:var(--muted)}.meta{font-size:13px}
+    .intro{margin-bottom:22px}.nav{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:9px;margin:20px 0 28px}
+    .nav a{display:block;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--text);text-decoration:none}
+    section{scroll-margin-top:85px;margin:16px 0;padding:20px;border:1px solid var(--line);border-radius:16px;background:var(--panel)}
+    .notice{border-left:3px solid var(--accent);padding:10px 13px;background:var(--panel2);border-radius:8px}
+    button{border:1px solid var(--line);border-radius:10px;background:var(--panel2);color:var(--text);padding:10px 13px;font:inherit;cursor:pointer}
+    button.danger{border-color:#874b55;color:#ffd7dc}.actions{display:flex;gap:10px;flex-wrap:wrap}
+    a{color:#a9c1ff}footer{padding:25px 0;color:var(--muted);font-size:13px}
+    @media(max-width:500px){section{padding:16px}h1{font-size:26px}}
+  </style>
+</head>
+<body>
+<header><a href="/" aria-label="Back to GLUF AI">← Chat</a><strong>GLUF AI · Settings</strong></header>
+<main class="wrap">
+  <div class="intro">
+    <div class="meta">ACCOUNT, PRIVACY AND SUPPORT</div>
+    <h1>Settings</h1>
+    <p class="muted">Read how GLUF AI works, understand how information is handled, and manage data stored in this browser.</p>
+  </div>
+  <nav class="nav" aria-label="Settings sections">
+    <a href="#privacy">Privacy Policy</a><a href="#terms">Terms of Use</a><a href="#data">Data &amp; Privacy</a><a href="#about">About GLUF AI</a><a href="#help">Help &amp; Support</a>
+  </nav>
+
+  <section id="privacy">
+    <div class="meta">LAST UPDATED: 7 DECEMBER 2026</div>
+    <h2>Privacy Policy</h2>
+    <p>This policy explains the information handled by the current GLUF AI website and its connected services. It is a description of the current implementation, not a promise that information is never stored or processed by service providers.</p>
+    <h3>1. Information you provide</h3>
+    <ul>
+      <li><strong>Account details:</strong> if you create an account, Supabase Authentication processes your email address and authentication information.</li>
+      <li><strong>Prompts and attachments:</strong> messages, selected conversation context and supported attachments are sent to the GLUF AI server to generate a response. The server forwards the request to OpenRouter and the selected model provider.</li>
+      <li><strong>Cloud conversations:</strong> when signed in and cloud saving succeeds, conversation titles and message content are stored in the connected Supabase database.</li>
+      <li><strong>Saved memory:</strong> if the memory feature is active for your signed-in account, memory text is stored in the Supabase <code>user_memories</code> table.</li>
+      <li><strong>Local history:</strong> this browser may store recent conversation text and chat history in its local storage. Anyone with access to this browser profile or device may be able to view it.</li>
+    </ul>
+    <h3>2. Service providers</h3>
+    <p><strong>Supabase</strong> provides account authentication and cloud database services. <strong>OpenRouter</strong> routes AI requests to the configured model provider. <strong>Render</strong> currently hosts the GLUF AI API endpoint used by the website. These providers process information as needed to deliver their services and under their own applicable terms and privacy policies. Their retention and processing rules may change; review their current policies before submitting sensitive information.</p>
+    <h3>3. How information is used</h3>
+    <p>Information is used to authenticate accounts, generate AI responses, restore cloud conversations, and operate or troubleshoot the service. Do not submit passwords, financial account details, government identifiers, private keys, or other highly sensitive information.</p>
+    <h3>4. Sharing</h3>
+    <p>GLUF AI does not provide a public social feed in this version. Prompts and attachments are sent to the AI service providers described above. Information may also be processed by infrastructure providers supporting the website. This policy does not claim that provider-side processing or retention is zero.</p>
+    <h3>5. Security and retention</h3>
+    <p>Reasonable technical safeguards should be used, but no internet service or storage method can be guaranteed completely secure. Local history remains in browser storage until cleared or removed by browser/device actions. Cloud records may remain in Supabase until a supported deletion process is completed. Provider-side retention is governed by the providers' policies and settings.</p>
+    <h3>6. Your choices</h3>
+    <p>You can clear local browser history using the controls below, sign out of your account, and avoid submitting information you do not want processed by AI providers. Cloud-account and cloud-chat deletion controls are not currently provided on this page; contact support to request assistance. A request may require account verification.</p>
+    <h3>7. Young users</h3>
+    <p>GLUF AI is not designed for children under 13. Users who are minors should use the service with appropriate parent or guardian guidance and should not submit personal or sensitive information.</p>
+    <h3>8. Changes and contact</h3>
+    <p>This policy may be updated as the service changes. The date above identifies the current published version. For privacy questions or requests, contact <a href="mailto:glufweb@gmail.com">glufweb@gmail.com</a>.</p>
+  </section>
+
+  <section id="terms">
+    <div class="meta">LAST UPDATED: 7 DECEMBER 2026</div>
+    <h2>Terms of Use</h2>
+    <p>By using GLUF AI, you agree to use it responsibly and in accordance with these terms. If you do not agree, do not use the service.</p>
+    <h3>1. The service</h3>
+    <p>GLUF AI is an AI-assisted information and productivity tool. Responses are generated by third-party AI models and may be inaccurate, incomplete, outdated or unsuitable for your situation. Always independently verify important information.</p>
+    <h3>2. Acceptable use</h3>
+    <ul>
+      <li>Do not use the service to break laws, threaten or harass people, commit fraud, or infringe another person's rights.</li>
+      <li>Do not attempt to disrupt, overload, reverse engineer, or gain unauthorized access to the service or its accounts.</li>
+      <li>Do not upload content you do not have permission to share.</li>
+      <li>Do not use AI output as a substitute for qualified medical, legal, financial or emergency advice.</li>
+    </ul>
+    <h3>3. Accounts and security</h3>
+    <p>You are responsible for keeping your sign-in credentials secure and for activity carried out through your account. Do not share your password. GLUF AI may limit or suspend access when necessary to protect the service or address misuse.</p>
+    <h3>4. AI output and third-party services</h3>
+    <p>AI output is probabilistic and may contain errors. Third-party model and infrastructure services are subject to their own terms, availability and policies. GLUF AI does not guarantee uninterrupted availability, a particular model, or a particular response quality.</p>
+    <h3>5. Content and responsibility</h3>
+    <p>You remain responsible for the information you submit and how you use generated output. Do not treat a response as verified fact merely because it is produced by an AI system.</p>
+    <h3>6. Availability and changes</h3>
+    <p>Features may change, be unavailable, or be discontinued. The service is provided on an as-available basis to the extent permitted by applicable law.</p>
+    <h3>7. Contact</h3>
+    <p>Questions about these terms: <a href="mailto:glufweb@gmail.com">glufweb@gmail.com</a>.</p>
+    <p class="notice">These are operational website terms, not a legal opinion. They should be reviewed for the laws and business arrangements that apply before the service is broadly launched.</p>
+  </section>
+
+  <section id="data">
+    <h2>Data &amp; Privacy</h2>
+    <p>These controls affect data stored in this browser only. They do not delete cloud records or information already sent to AI service providers.</p>
+    <div class="notice">Local conversation history is stored in this browser's local storage. Export it before clearing if you want to keep a copy.</div>
+    <p id="local-status" class="meta" aria-live="polite">Checking local data…</p>
+    <div class="actions">
+      <button id="export-local">Export local chat data</button>
+      <button class="danger" id="clear-local">Clear local chat data</button>
+      <button id="sign-out">Sign out</button>
+    </div>
+    <h3>Cloud data requests</h3>
+    <p>Cloud chat history and saved memory are associated with your signed-in Supabase account. This page does not yet have a verified cloud deletion workflow. Email <a href="mailto:glufweb@gmail.com?subject=GLUF%20AI%20data%20request">glufweb@gmail.com</a> from your account address to request help. Do not send your password.</p>
+  </section>
+
+  <section id="about">
+    <h2>About GLUF AI</h2>
+    <p>GLUF AI is an independent AI assistant project. The current website sends chat requests to a server which connects to OpenRouter and a configured AI model. Account sign-in and optional cloud conversation features use Supabase.</p>
+    <ul><li>Website: <a href="https://gluf.web.app">gluf.web.app</a></li><li>AI gateway: OpenRouter</li><li>Account and cloud database: Supabase</li><li>Current chat API host: Render</li></ul>
+    <p class="meta">This page describes the current codebase and may not reflect future features until they are released.</p>
+  </section>
+
+  <section id="help">
+    <h2>Help &amp; Support</h2>
+    <h3>GLUF AI is not responding</h3><p>Check your internet connection and try again. The AI provider may be busy, unavailable or out of free usage. If the problem continues, include the approximate time and the error message when contacting support.</p>
+    <h3>I cannot sign in</h3><p>Check the email address and password. New accounts may require email confirmation. Never send your password to support.</p>
+    <h3>Where are my conversations?</h3><p>Recent chats may be saved locally in the browser. Cloud chats require sign-in and a successful cloud save. Local and cloud histories are separate.</p>
+    <h3>Contact support</h3><p><a href="mailto:glufweb@gmail.com?subject=GLUF%20AI%20Support">Email GLUF AI support: glufweb@gmail.com</a></p>
+  </section>
+  <footer>GLUF AI · <a href="/">Return to chat</a> · <a href="#privacy">Privacy</a> · <a href="#terms">Terms</a></footer>
+</main>
+<script>
+(() => {
+  const keys = ["gluf_ai_conversation_v1","gluf_ai_chats_v1","gluf_ai_active_chat","gluf_ai_cloud_chat_id"];
+  const status = document.getElementById("local-status");
+  const readData = () => {
+    const result = {};
+    for (const key of keys) {
+      try { const raw = localStorage.getItem(key); if (raw !== null) result[key] = JSON.parse(raw); }
+      catch { result[key] = localStorage.getItem(key); }
+    }
+    return result;
+  };
+  const updateStatus = () => {
+    const data = readData();
+    const chats = Array.isArray(data.gluf_ai_chats_v1) ? data.gluf_ai_chats_v1.length : 0;
+    const messages = Array.isArray(data.gluf_ai_conversation_v1) ? data.gluf_ai_conversation_v1.length : 0;
+    status.textContent = "This browser currently contains " + chats + " saved local chat(s) and " + messages + " message(s) in the active conversation.";
+  };
+  document.getElementById("export-local").addEventListener("click", () => {
+    const blob = new Blob([JSON.stringify({exported_at:new Date().toISOString(),data:readData()},null,2)],{type:"application/json"});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a"); a.href=url; a.download="gluf-ai-local-data.json"; a.click();
+    URL.revokeObjectURL(url);
+  });
+  document.getElementById("clear-local").addEventListener("click", () => {
+    if (!confirm("Clear the local GLUF AI chat history stored in this browser? This cannot delete cloud history.")) return;
+    keys.forEach(key => localStorage.removeItem(key));
+    updateStatus();
+    alert("Local GLUF AI chat data has been cleared from this browser.");
+  });
+  document.getElementById("sign-out").addEventListener("click", async () => {
+    const client = window.GLUF_AUTH_CLIENT;
+    if (!client) { alert("Account service is not ready on this page. Open GLUF AI chat and sign out from the account menu."); return; }
+    const {error}=await client.auth.signOut();
+    if(error) alert("Could not sign out: "+error.message);
+    else alert("You have been signed out.");
+  });
+  updateStatus();
+})();
+</script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="/supabase-config.js"></script>
+<script src="/auth.js"></script>
+</body>
+</html>
