@@ -1,4 +1,4 @@
-import { createAuthClient, SupabaseAuthAdapter } from "https://esm.sh/@neon/auth@0.9.0?bundle";
+import { createClient } from "https://esm.sh/@neon/neon-js@latest/supabase?bundle";
 
 (async function initializeGlufAuth() {
   const box = document.createElement("div");
@@ -31,7 +31,7 @@ import { createAuthClient, SupabaseAuthAdapter } from "https://esm.sh/@neon/auth
   const signOutButton = box.querySelector("#gluf-signout");
   const submitButton = box.querySelector("#gluf-submit");
   let mode = "login";
-  let client;
+  let auth = null;
 
   function publishSession(session) {
     const userId = session?.user?.id || null;
@@ -50,7 +50,7 @@ import { createAuthClient, SupabaseAuthAdapter } from "https://esm.sh/@neon/auth
   }
 
   async function readSession() {
-    const result = await client.getSession();
+    const result = await auth.getSession();
     if (result.error) throw result.error;
     return result.data?.session || null;
   }
@@ -70,7 +70,7 @@ import { createAuthClient, SupabaseAuthAdapter } from "https://esm.sh/@neon/auth
   signOutButton.addEventListener("click", async () => {
     signOutButton.disabled = true;
     try {
-      const result = await client.signOut();
+      const result = await auth.signOut();
       if (result.error) throw result.error;
       publishSession(null);
       message.textContent = "";
@@ -89,8 +89,8 @@ import { createAuthClient, SupabaseAuthAdapter } from "https://esm.sh/@neon/auth
       const email = box.querySelector("#gluf-email").value.trim();
       const password = box.querySelector("#gluf-password").value;
       const result = mode === "register"
-        ? await client.signUp({ email, password })
-        : await client.signInWithPassword({ email, password });
+        ? await auth.signUp({ email, password })
+        : await auth.signInWithPassword({ email, password });
       if (result.error) throw result.error;
       const session = result.data?.session || await readSession();
       if (mode === "register" && !session) {
@@ -111,9 +111,10 @@ import { createAuthClient, SupabaseAuthAdapter } from "https://esm.sh/@neon/auth
     const response = await fetch("/api/config", { headers: { Accept: "application/json" } });
     if (!response.ok) throw new Error("Could not load GLUF AI configuration.");
     const config = await response.json();
-    if (!config.neonAuthUrl) throw new Error("Neon authentication is not configured on this service.");
-    client = createAuthClient(config.neonAuthUrl, { adapter: SupabaseAuthAdapter() });
-    window.GLUF_AUTH_CLIENT = client;
+    if (!config.neonDatabaseUrl) throw new Error("Neon database URL is not configured.");
+    const client = createClient(config.neonDatabaseUrl);
+    auth = client.auth;
+    window.GLUF_AUTH_CLIENT = auth;
     publishSession(await readSession());
   } catch (error) {
     status.textContent = "Account service unavailable";
