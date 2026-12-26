@@ -292,7 +292,9 @@ app.get("/api/config", (req, res) => {
   if (authBaseUrl) {
     const databaseUrl = new URL(authBaseUrl);
     databaseUrl.hostname = databaseUrl.hostname.replace(".neonauth.", ".");
-    databaseUrl.pathname = databaseUrl.pathname.replace(/\\/auth\\/?$/, "");
+    if (databaseUrl.pathname.endsWith("/auth")) {
+      databaseUrl.pathname = databaseUrl.pathname.slice(0, -"/auth".length);
+    }
     neonDatabaseUrl = databaseUrl.origin + databaseUrl.pathname;
   }
   res.json({
