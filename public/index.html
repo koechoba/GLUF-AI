@@ -458,21 +458,10 @@
 
       try {
 
-        // GLUF_LONG_MEMORY_LOAD
         let savedMemory = "";
         try {
-          if (window.GLUF_AUTH_CLIENT) {
-            const { data: authData } = await window.GLUF_AUTH_CLIENT.auth.getSession();
-            const user = authData?.session?.user;
-            if (user) {
-              const { data, error } = await window.GLUF_AUTH_CLIENT
-                .from("user_memories")
-                .select("memory")
-                .eq("user_id", user.id)
-                .maybeSingle();
-              if (error) throw error;
-              savedMemory = data?.memory || "";
-            }
+          if (window.GLUF_AUTH_CLIENT && window.GLUF_CLOUD) {
+            savedMemory = await window.GLUF_CLOUD.getMemory();
           }
         } catch (memoryError) {
           console.warn("Could not load long-term memory:", memoryError.message);
@@ -491,7 +480,7 @@
         }
 
         const response = await fetch(
-          "https://gluf-ai.onrender.com/api/chat",
+          "/api/chat",
           {
             method: "POST",
             headers: {
@@ -531,33 +520,36 @@
             } catch (storageError) {
               console.warn("Could not save conversation.", storageError);
             }
-          // GLUF_AUTO_MEMORY_SAVE
           try {
-            const client = window.GLUF_AUTH_CLIENT;
-            if (client) {
-              const { data: sessionData } = await client.auth.getSession();
-              const user = sessionData?.session?.user;
-              if (user) {
-                const memoryText = /\\b(remember that|please remember|don't forget|do not forget)\\b/i.test(text)
-                  ? text.replace(/^.*?\\b(remember that|please remember|don't forget|do not forget)\\b\\s*/i, '').trim()
-                  : '';
-                if (memoryText) {
-                  const combined = [savedMemory, memoryText].filter(Boolean).join('\\n');
-                  const { error } = await client.from('user_memories').upsert({
-                    user_id: user.id,
-                    memory: combined.slice(-5000),
-                    updated_at: new Date().toISOString()
-                  });
-                  if (error) console.warn('Memory save failed:', error.message);
-                }
-              }
+            const memoryMatch = text.match(/\\b(?:remember that|please remember|don't forget|do not forget)\\b\\s*(.*)/i);
+            const memoryText = memoryMatch ? memoryMatch[1].trim() : "";
+            if (memoryText && window.GLUF_AUTH_CLIENT && window.GLUF_CLOUD) {
+              const combined = [savedMemory, memoryText].filter(Boolean).join("\\n");
+              await window.GLUF_CLOUD.saveMemory(combined.slice(-5000));
             }
           } catch (memoryError) {
-            console.warn('Memory save failed:', memoryError.message);
+            console.warn("Memory save failed:", memoryError.message);
           }
 
-          if (window.GLUF_CLOUD && window.GLUF_AUTH_CLIENT) { try { const { data: authData } = await window.GLUF_AUTH_CLIENT.auth.getSession(); if (authData.session) { if (!cloudChatId) { const created = await window.GLUF_CLOUD.createChat(text.slice(0, 42) || "New Chat"); cloudChatId = created.id; localStorage.setItem(CLOUD_CHAT_KEY, cloudChatId); } await window.GLUF_CLOUD.saveMessages(cloudChatId, [{ role: "user", text: text }, { role: "assistant", text: reply.textContent }]);
-            if (window.GLUF_LOAD_CLOUD_CHATS) await window.GLUF_LOAD_CLOUD_CHATS(); } } catch (cloudError) { alert("Cloud save failed: " + cloudError.message); } }
+          if (window.GLUF_CLOUD && window.GLUF_AUTH_CLIENT) {
+            try {
+              const { data: authData } = await window.GLUF_AUTH_CLIENT.getSession();
+              if (authData?.session) {
+                if (!cloudChatId) {
+                  const created = await window.GLUF_CLOUD.createChat(text.slice(0, 42) || "New Chat");
+                  cloudChatId = created.id;
+                  localStorage.setItem(CLOUD_CHAT_KEY, cloudChatId);
+                }
+                await window.GLUF_CLOUD.saveMessages(cloudChatId, [
+                  { role: "user", text },
+                  { role: "assistant", text: reply.textContent }
+                ]);
+                if (window.GLUF_LOAD_CLOUD_CHATS) await window.GLUF_LOAD_CLOUD_CHATS();
+              }
+            } catch (cloudError) {
+              alert("Cloud save failed: " + cloudError.message);
+            }
+          }
 
       } catch (error) {
         console.error("GLUF AI error:", error);
@@ -597,9 +589,7 @@
     });
   </script>
 
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="/supabase-config.js"></script>
-  <script src="/auth.js"></script>
+  <script type="module" src="/auth.js"></script>
   <script src="/cloud-sync.js"></script>
   <script src="/cloud-history.js"></script>
   <script src="/chat-history.js"></script>
