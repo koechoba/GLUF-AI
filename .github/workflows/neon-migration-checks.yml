@@ -1,0 +1,28 @@
+name: GLUF AI Neon migration checks
+
+on:
+  push:
+    branches:
+      - migration/neon-backend-transfer
+  pull_request:
+    branches:
+      - main
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --ignore-scripts
+      - run: npm test
+      - name: Check JavaScript syntax
+        run: |
+          node --check index.js
+          node --check public/cloud-sync.js
+          node --check public/cloud-history.js
+          node --check lib/validation.js
+          node --check test/validation.test.js
+          node --input-type=module --check < public/auth.js
