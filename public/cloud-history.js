@@ -71,9 +71,7 @@
   window.GLUF_LOAD_CLOUD_CHATS = loadCloudChats;
   loadCloudChats();
 
-  if (window.GLUF_AUTH_CLIENT) {
-    window.GLUF_AUTH_CLIENT.auth.onAuthStateChange(() => {
-      setTimeout(loadCloudChats, 300);
-    });
-  }
+  window.addEventListener("gluf:auth-changed", () => {
+    setTimeout(loadCloudChats, 100);
+  });
 })();
