@@ -521,10 +521,10 @@
               console.warn("Could not save conversation.", storageError);
             }
           try {
-            const memoryMatch = text.match(/\\b(?:remember that|please remember|don't forget|do not forget)\\b\\s*(.*)/i);
+            const memoryMatch = text.match(/\b(?:remember that|please remember|don't forget|do not forget)\b\s*(.*)/i);
             const memoryText = memoryMatch ? memoryMatch[1].trim() : "";
             if (memoryText && window.GLUF_AUTH_CLIENT && window.GLUF_CLOUD) {
-              const combined = [savedMemory, memoryText].filter(Boolean).join("\\n");
+              const combined = [savedMemory, memoryText].filter(Boolean).join("\n");
               await window.GLUF_CLOUD.saveMemory(combined.slice(-5000));
             }
           } catch (memoryError) {
@@ -555,8 +555,8 @@
         console.error("GLUF AI error:", error);
 
         reply.textContent =
-          "Connection failed. Make sure the Termux server is running. " +
-          "If it is running, the preview may need additional connection settings.";
+          "GLUF AI could not reach its server. Please try again in a moment.";
+
       } finally {
         sendButton.disabled = false;
         promptInput.focus();
