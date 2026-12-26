@@ -1,141 +1,123 @@
-(() => {
-  const supabaseUrl = window.GLUF_SUPABASE_URL;
-  const supabaseKey = window.GLUF_SUPABASE_KEY;
+import { createAuthClient, SupabaseAuthAdapter } from "https://esm.sh/@neon/auth@0.9.0?bundle";
 
-  if (!window.supabase || !supabaseUrl || !supabaseKey) {
-    console.error("GLUF AI: Supabase configuration is missing.");
-    return;
-  }
-
-  const client = window.supabase.createClient(
-    supabaseUrl,
-    supabaseKey
-  );
-
+(async function initializeGlufAuth() {
   const box = document.createElement("div");
   box.id = "gluf-auth";
-  box.style.cssText =
-    "padding:12px;text-align:center;background:#172033;color:white";
-
+  box.style.cssText = "padding:8px 0;text-align:left;background:transparent;color:white";
   box.innerHTML = `
-    <span id="gluf-auth-status">Not signed in</span>
-    <button id="gluf-signin">Sign In</button>
-    <button id="gluf-register">Create Account</button>
-    <button id="gluf-signout" hidden>Sign Out</button>
-    <form id="gluf-auth-form" hidden style="padding:12px">
-      <input id="gluf-email" type="email"
-        placeholder="Email address" required>
-      <input id="gluf-password" type="password"
-        placeholder="Password (at least 6 characters)"
-        minlength="6" required>
+    <span id="gluf-auth-status">Connecting to account service...</span>
+    <div>
+      <button id="gluf-signin" type="button">Sign In</button>
+      <button id="gluf-register" type="button">Create Account</button>
+      <button id="gluf-signout" type="button" hidden>Sign Out</button>
+    </div>
+    <form id="gluf-auth-form" hidden style="padding:12px 0">
+      <input id="gluf-email" type="email" autocomplete="email" placeholder="Email address" required>
+      <input id="gluf-password" type="password" autocomplete="current-password" placeholder="Password (at least 8 characters)" minlength="8" required>
       <button id="gluf-submit" type="submit">Continue</button>
       <button id="gluf-cancel" type="button">Cancel</button>
-      <p id="gluf-auth-message"></p>
+      <p id="gluf-auth-message" role="status"></p>
     </form>
   `;
+  const slot = document.getElementById("gluf-account-slot");
+  if (!slot) return console.error("GLUF AI: Account section not found.");
+  slot.appendChild(box);
 
-  
-  const accountSlot = document.getElementById("gluf-account-slot");
-  if (!accountSlot) {
-    console.error("GLUF AI: Account section not found.");
-    return;
-  }
-  accountSlot.appendChild(box);
-  box.style.cssText = "padding:8px 0;text-align:left;background:transparent;color:white";
-  const style = document.createElement("style");
-  style.textContent = "#gluf-auth-form[hidden]{display:none!important} #gluf-auth-form input{width:100%;min-width:0}";
-  document.head.appendChild(style);
-
-
-  const form = document.getElementById("gluf-auth-form");
-  const status = document.getElementById("gluf-auth-status");
-  const message = document.getElementById("gluf-auth-message");
+  const form = box.querySelector("#gluf-auth-form");
+  const status = box.querySelector("#gluf-auth-status");
+  const message = box.querySelector("#gluf-auth-message");
+  const signInButton = box.querySelector("#gluf-signin");
+  const registerButton = box.querySelector("#gluf-register");
+  const signOutButton = box.querySelector("#gluf-signout");
+  const submitButton = box.querySelector("#gluf-submit");
   let mode = "login";
+  let client;
 
-  function showForm(newMode) {
-    mode = newMode;
+  function publishSession(session) {
+    const userId = session?.user?.id || null;
+    const oldUserId = localStorage.getItem("gluf_ai_cloud_owner");
+    if (userId && oldUserId && oldUserId !== userId) {
+      localStorage.removeItem("gluf_ai_cloud_chat_id");
+    }
+    if (userId) localStorage.setItem("gluf_ai_cloud_owner", userId);
+    status.textContent = session?.user?.email ? "Signed in: " + session.user.email : "Not signed in";
+    signInButton.hidden = Boolean(session?.user);
+    registerButton.hidden = Boolean(session?.user);
+    signOutButton.hidden = !session?.user;
+    window.dispatchEvent(new CustomEvent("gluf:auth-changed", {
+      detail: { signedIn: Boolean(session?.user), userId }
+    }));
+  }
+
+  async function readSession() {
+    const result = await client.getSession();
+    if (result.error) throw result.error;
+    return result.data?.session || null;
+  }
+
+  function showForm(nextMode) {
+    mode = nextMode;
     form.hidden = false;
     message.textContent = "";
-    document.getElementById("gluf-submit").textContent =
-      mode === "login" ? "Sign In" : "Create Account";
+    box.querySelector("#gluf-password").autocomplete = mode === "login" ? "current-password" : "new-password";
+    submitButton.textContent = mode === "login" ? "Sign In" : "Create Account";
   }
 
-  document.getElementById("gluf-signin").onclick =
-    () => showForm("login");
+  signInButton.addEventListener("click", () => showForm("login"));
+  registerButton.addEventListener("click", () => showForm("register"));
+  box.querySelector("#gluf-cancel").addEventListener("click", () => { form.hidden = true; });
 
-  document.getElementById("gluf-register").onclick =
-    () => showForm("register");
+  signOutButton.addEventListener("click", async () => {
+    signOutButton.disabled = true;
+    try {
+      const result = await client.signOut();
+      if (result.error) throw result.error;
+      publishSession(null);
+      message.textContent = "";
+    } catch (error) {
+      message.textContent = error.message || "Could not sign out.";
+    } finally {
+      signOutButton.disabled = false;
+    }
+  });
 
-  document.getElementById("gluf-cancel").onclick = () => {
-    form.hidden = true;
-  };
-
-  document.getElementById("gluf-signout").onclick =
-    async () => {
-      const { error } = await client.auth.signOut();
-      message.textContent = error ? error.message : "";
-    };
-
-  form.onsubmit = async (event) => {
+  form.addEventListener("submit", async event => {
     event.preventDefault();
+    submitButton.disabled = true;
     message.textContent = "Please wait...";
-
-    const email =
-      document.getElementById("gluf-email").value.trim();
-    const password =
-      document.getElementById("gluf-password").value;
-
-    let result;
-
-    if (mode === "register") {
-      result = await client.auth.signUp({ email, password });
-    } else {
-      result = await client.auth.signInWithPassword({
-        email,
-        password
-      });
+    try {
+      const email = box.querySelector("#gluf-email").value.trim();
+      const password = box.querySelector("#gluf-password").value;
+      const result = mode === "register"
+        ? await client.signUp({ email, password })
+        : await client.signInWithPassword({ email, password });
+      if (result.error) throw result.error;
+      const session = result.data?.session || await readSession();
+      if (mode === "register" && !session) {
+        message.textContent = "Account created. Check your email for the verification code.";
+      } else {
+        message.textContent = "Success!";
+        form.hidden = true;
+        publishSession(session);
+      }
+    } catch (error) {
+      message.textContent = error.message || "Authentication failed. Please try again.";
+    } finally {
+      submitButton.disabled = false;
     }
-
-    if (result.error) {
-      message.textContent = result.error.message;
-      return;
-    }
-
-    if (mode === "register" && !result.data.session) {
-      message.textContent =
-        "Account created. Check your email to confirm it.";
-      return;
-    }
-
-    message.textContent = "Success!";
-    form.hidden = true;
-  };
-
-  client.auth.onAuthStateChange((_event, session) => {
-    const signedIn = Boolean(session?.user);
-
-    status.textContent = signedIn
-      ? "Signed in: " + session.user.email
-      : "Not signed in";
-
-    document.getElementById("gluf-signin").hidden = signedIn;
-    document.getElementById("gluf-register").hidden = signedIn;
-    document.getElementById("gluf-signout").hidden = !signedIn;
   });
 
-  client.auth.getSession().then(({ data }) => {
-    const session = data.session;
-    const signedIn = Boolean(session?.user
-);
-
-    status.textContent = signedIn
-      ? "Signed in: " + session.user.email
-      : "Not signed in";
-
-    document.getElementById("gluf-signin").hidden = signedIn;
-    document.getElementById("gluf-register").hidden = signedIn;
-    document.getElementById("gluf-signout").hidden = !signedIn;
-  });
-
-  window.GLUF_AUTH_CLIENT = client;
+  try {
+    const response = await fetch("/api/config", { headers: { Accept: "application/json" } });
+    if (!response.ok) throw new Error("Could not load GLUF AI configuration.");
+    const config = await response.json();
+    if (!config.neonAuthUrl) throw new Error("Neon authentication is not configured on this service.");
+    client = createAuthClient(config.neonAuthUrl, { adapter: SupabaseAuthAdapter() });
+    window.GLUF_AUTH_CLIENT = client;
+    publishSession(await readSession());
+  } catch (error) {
+    status.textContent = "Account service unavailable";
+    message.textContent = error.message || "Could not connect to the account service.";
+    console.error("GLUF AI authentication initialization failed:", error);
+  }
 })();
