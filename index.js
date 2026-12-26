@@ -288,7 +288,17 @@ app.post("/api/chat", async (req, res) => {
 
 app.get("/api/config", (req, res) => {
   res.set("Cache-Control", "no-store");
-  res.json({ neonAuthUrl: process.env.NEON_AUTH_BASE_URL || null });
+  let neonDatabaseUrl = null;
+  if (authBaseUrl) {
+    const databaseUrl = new URL(authBaseUrl);
+    databaseUrl.hostname = databaseUrl.hostname.replace(".neonauth.", ".");
+    databaseUrl.pathname = databaseUrl.pathname.replace(/\\/auth\\/?$/, "");
+    neonDatabaseUrl = databaseUrl.origin + databaseUrl.pathname;
+  }
+  res.json({
+    neonAuthUrl: process.env.NEON_AUTH_BASE_URL || null,
+    neonDatabaseUrl
+  });
 });
 
 function requireUser(req, res, next) {
